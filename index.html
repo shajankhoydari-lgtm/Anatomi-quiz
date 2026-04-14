@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AnatomIQ">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#290b5c">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="apple-touch-icon" sizes="57x57"   href="icons/icon-57.png">
+<link rel="apple-touch-icon" sizes="60x60"   href="icons/icon-60.png">
+<link rel="apple-touch-icon" sizes="72x72"   href="icons/icon-72.png">
+<link rel="apple-touch-icon" sizes="76x76"   href="icons/icon-76.png">
+<link rel="apple-touch-icon" sizes="114x114" href="icons/icon-114.png">
+<link rel="apple-touch-icon" sizes="120x120" href="icons/icon-120.png">
+<link rel="apple-touch-icon" sizes="144x144" href="icons/icon-144.png">
+<link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<title>Anatomi Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--red:#e21b3c;--blue:#1368ce;--yellow:#d89e00;--green:#26890c;--bg:#46178f;--bg2:#290b5c;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;overscroll-behavior:none}
+body{font-family:'Nunito',sans-serif;background:var(--bg);min-height:100vh;display:flex;flex-direction:column;align-items:center;overflow-x:hidden;padding-bottom:var(--sb)}
+#header{width:100%;background:var(--bg2);padding:calc(10px + var(--st)) 16px 10px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 3px 16px rgba(0,0,0,.45);position:sticky;top:0;z-index:100;gap:10px}
+.logo-wrap{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.logo-svg{width:38px;height:38px;flex-shrink:0}
+.logo-text{font-family:'Montserrat',sans-serif;font-weight:900;font-size:1.2rem;color:#fff;letter-spacing:1px;text-transform:lowercase;line-height:1}
+.logo-text span{color:#ffd000}
+.logo-text small{display:block;font-size:.55rem;color:rgba(255,255,255,.55);letter-spacing:2px;text-transform:uppercase;font-weight:800}
+#score-header{background:rgba(255,255,255,.15);border-radius:20px;padding:5px 12px;color:#fff;font-weight:800;font-size:.82rem;white-space:nowrap;display:none}
+.hdr-right{display:flex;align-items:center;gap:7px}
+.icon-btn{width:42px;height:42px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .15s;flex-shrink:0;touch-action:manipulation}
+.icon-btn:active{transform:scale(.91)}
+#btn-exit{background:#e21b3c;color:#fff;box-shadow:0 4px 0 #8c0b1f;display:none;font-size:1rem;font-weight:900}
+#btn-reset{background:#ffd000;color:#1a1a2e;box-shadow:0 4px 0 #b89a00}
+.screen{display:none;width:100%;max-width:600px;padding:16px 14px 60px}
+.screen.active{display:flex;flex-direction:column;align-items:center}
+#cat-screen{gap:16px}
+#cat-screen h1{font-family:'Montserrat',sans-serif;font-size:clamp(1.6rem,6vw,2.6rem);color:#fff;font-weight:900;text-shadow:0 3px 16px rgba(0,0,0,.4);text-align:center;line-height:1.2}
+.sub-text{color:rgba(255,255,255,.75);font-size:.95rem;font-weight:700;text-align:center}
+.cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.cat-card{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.18);border-radius:14px;padding:14px 12px 12px;cursor:pointer;text-align:center;transition:transform .15s,background .15s,border-color .15s;position:relative;overflow:hidden;touch-action:manipulation}
+.cat-card:active{transform:scale(.96);background:rgba(255,255,255,.2)}
+.cat-icon{font-size:1.7rem;margin-bottom:5px;line-height:1}
+.cat-name{font-family:'Montserrat',sans-serif;font-weight:800;font-size:.88rem;color:#fff;line-height:1.2;margin-bottom:3px}
+.cat-count{font-size:.7rem;color:rgba(255,255,255,.6);font-weight:700;margin-bottom:8px}
+.cat-progress-wrap{width:100%;background:rgba(255,255,255,.15);border-radius:20px;height:7px;overflow:hidden;margin-bottom:5px}
+.cat-progress-bar{height:100%;background:#2ecc71;border-radius:20px;transition:width .4s ease;box-shadow:0 0 6px rgba(46,204,113,.6)}
+.cat-progress-label{font-size:.66rem;color:rgba(255,255,255,.7);font-weight:800;text-align:center;margin-bottom:6px}
+.cat-score-row{display:flex;justify-content:center;gap:8px}
+.cat-score-pill{font-size:.65rem;font-weight:800;border-radius:20px;padding:2px 8px}
+.cat-score-pill.c{background:rgba(46,204,113,.25);color:#2ecc71}
+.cat-score-pill.w{background:rgba(226,27,60,.25);color:#ff6b8a}
+.resume-badge{position:absolute;top:7px;right:7px;background:#ffd000;color:#1a1a2e;font-size:.55rem;font-weight:900;padding:2px 7px;border-radius:20px;text-transform:uppercase;letter-spacing:.5px}
+.all-btn{background:linear-gradient(135deg,#ffd000,#ffb300);color:#1a1a2e;font-family:'Montserrat',sans-serif;font-weight:900;font-size:1rem;border:none;border-radius:12px;padding:16px 32px;cursor:pointer;box-shadow:0 5px 0 #b89a00,0 8px 20px rgba(0,0,0,.3);transition:transform .1s;text-transform:uppercase;letter-spacing:1px;width:100%;touch-action:manipulation}
+.all-btn:active{transform:scale(.97)}
+#question-screen{gap:12px;padding-top:14px}
+.progress-bar-wrap{width:100%;background:rgba(255,255,255,.2);border-radius:8px;height:7px;overflow:hidden}
+#progress-bar{height:100%;background:#ffd000;border-radius:8px;transition:width .5s ease}
+.q-meta{display:flex;justify-content:space-between;width:100%;color:rgba(255,255,255,.75);font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.question-card{background:#fff;border-radius:14px;padding:20px 18px;width:100%;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.3);min-height:80px;display:flex;align-items:center;justify-content:center}
+.question-card h2{font-family:'Montserrat',sans-serif;font-size:clamp(.95rem,4vw,1.2rem);color:#1a1a2e;font-weight:800;line-height:1.4}
+.answers-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.answer-btn{display:flex;align-items:center;gap:10px;border:none;border-radius:12px;padding:15px 14px;font-family:'Nunito',sans-serif;font-size:clamp(.78rem,3.5vw,.95rem);font-weight:800;color:#fff;cursor:pointer;text-align:left;line-height:1.3;outline:4px solid transparent;transition:transform .1s,outline .12s;min-height:70px;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.answer-btn:active:not(:disabled){transform:scale(.97)}
+.answer-btn:nth-child(1){background:var(--red);box-shadow:0 5px 0 #8c0b1f}
+.answer-btn:nth-child(2){background:var(--blue);box-shadow:0 5px 0 #0c3f82}
+.answer-btn:nth-child(3){background:var(--yellow);box-shadow:0 5px 0 #7a5700}
+.answer-btn:nth-child(4){background:var(--green);box-shadow:0 5px 0 #0f4605}
+.answer-btn .si{width:26px;height:26px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.answer-btn .si svg{width:22px;height:22px;fill:rgba(255,255,255,.9)}
+.answer-btn.correct{outline:5px solid #00ff88;box-shadow:0 0 0 4px #00ff88,0 0 24px #00ff88}
+.answer-btn.wrong{outline:5px solid #ff2255;box-shadow:0 0 0 4px #ff2255,0 0 24px #ff2255}
+.answer-btn.dimmed{opacity:.4}
+#result-screen{min-height:75vh;justify-content:center;gap:16px}
+.result-card{background:#fff;border-radius:18px;padding:28px 24px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.35);width:100%}
+.result-card .be{font-size:3.4rem;line-height:1;margin-bottom:10px}
+.result-card h2{font-family:'Montserrat',sans-serif;font-size:1.5rem;font-weight:900;color:#1a1a2e}
+.result-card .sub{color:#555;font-size:.9rem;margin:5px 0 14px;font-weight:700}
+.stat-row{display:flex;justify-content:center;gap:14px;margin:10px 0}
+.stat-box{background:#f4f4f4;border-radius:12px;padding:12px 22px;text-align:center}
+.stat-box .num{font-family:'Montserrat',sans-serif;font-size:2rem;font-weight:900}
+.stat-box .lbl{font-size:.68rem;font-weight:800;text-transform:uppercase;color:#888;letter-spacing:1px}
+.stat-box.correct .num{color:var(--green)}
+.stat-box.wrong .num{color:var(--red)}
+.big-btn{background:#ffd000;color:#1a1a2e;font-family:'Montserrat',sans-serif;font-weight:900;font-size:1rem;border:none;border-radius:10px;padding:15px 28px;cursor:pointer;box-shadow:0 5px 0 #b89a00;transition:transform .1s;text-transform:uppercase;letter-spacing:1px;width:100%;touch-action:manipulation;min-height:52px}
+.big-btn:active{transform:scale(.97)}
+#final-screen{min-height:75vh;justify-content:center;gap:16px;text-align:center}
+#final-screen h1{font-family:'Montserrat',sans-serif;font-size:clamp(1.7rem,6vw,2.6rem);color:#fff;font-weight:900;text-shadow:0 4px 16px rgba(0,0,0,.4)}
+.final-card{background:#fff;border-radius:20px;padding:30px 24px;box-shadow:0 12px 48px rgba(0,0,0,.4);width:100%}
+.final-card .score-big{font-family:'Montserrat',sans-serif;font-size:4rem;font-weight:900;color:var(--bg);line-height:1}
+.final-card .score-label{color:#777;font-weight:700;margin-bottom:12px;font-size:.9rem}
+.final-stats{display:flex;justify-content:center;gap:14px;margin:12px 0}
+.medal-big{font-size:3rem;margin-bottom:6px}
+.cat-badge{background:#f0e6ff;color:#46178f;border-radius:20px;padding:4px 14px;font-size:.8rem;font-weight:800;display:inline-block;margin-bottom:10px}
+#pause-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;justify-content:center;align-items:center;padding:20px}
+#pause-overlay.show{display:flex}
+.pause-card{background:#fff;border-radius:20px;padding:34px 28px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5);width:100%;max-width:340px}
+.pause-card .pe{font-size:2.8rem;margin-bottom:8px}
+.pause-card h2{font-family:'Montserrat',sans-serif;font-weight:900;font-size:1.6rem;color:#1a1a2e}
+.pause-card p{color:#666;font-weight:700;margin:8px 0 24px;font-size:.9rem;line-height:1.5}
+.pause-btns{display:flex;flex-direction:column;gap:10px}
+.pbtn{padding:15px;border:none;border-radius:10px;font-family:'Montserrat',sans-serif;font-weight:900;font-size:.9rem;cursor:pointer;text-transform:uppercase;letter-spacing:1px;min-height:52px;touch-action:manipulation}
+.pbtn:active{transform:scale(.97)}
+.pbtn.resume{background:#26890c;color:#fff;box-shadow:0 4px 0 #0f4605}
+.pbtn.to-menu{background:#e21b3c;color:#fff;box-shadow:0 4px 0 #8c0b1f}
+@media(max-width:380px){.answers-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div class="logo-wrap">
+    <svg class="logo-svg" viewBox="0 0 80 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="40" cy="18" rx="14" ry="16" fill="#ffd000"/>
+      <rect x="34" y="33" width="12" height="8" rx="4" fill="#ffd000"/>
+      <path d="M14 46 Q14 41 22 40 L34 40 Q37 40 40 42 Q43 40 46 40 L58 40 Q66 41 66 46 L66 80 Q66 84 62 84 L18 84 Q14 84 14 80 Z" fill="none" stroke="#ffd000" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M40 42 L22 44" stroke="#ffd000" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M40 42 L58 44" stroke="#ffd000" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M30 52 Q22 54 22 58" stroke="#ffd000" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.7"/>
+      <path d="M30 57 Q21 59 22 64" stroke="#ffd000" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.7"/>
+      <path d="M30 63 Q21 65 22 70" stroke="#ffd000" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.7"/>
+      <path d="M50 52 Q58 54 58 58" stroke="#ffd000" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.7"/>
+      <path d="M50 57 Q59 59 58 64" stroke="#ffd000" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.7"/>
+      <path d="M50 63 Q59 65 58 70" stroke="#ffd000" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.7"/>
+      <line x1="40" y1="44" x2="40" y2="74" stroke="#ffd000" stroke-width="2" opacity="0.5"/>
+      <path d="M34 57 Q32 54 35 53 Q38 52 40 56 Q42 52 45 53 Q48 54 46 57 L40 64 Z" fill="#e21b3c"/>
+    </svg>
+    <div class="logo-text">anatomi<span>quiz</span><small>øving · anatomi</small></div>
+  </div>
+  <div class="hdr-right">
+    <div id="score-header">✅ <span id="hdr-c">0</span> &nbsp;❌ <span id="hdr-w">0</span></div>
+    <button class="icon-btn" id="btn-exit" onclick="showPause()">✕</button>
+    <button class="icon-btn" id="btn-reset" onclick="confirmReset()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a1a2e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.95"/></svg>
+    </button>
+  </div>
+</div>
+
+<div id="cat-screen" class="screen active">
+  <h1>🫀 Anatomi Quiz</h1>
+  <p class="sub-text">Velg et tema du vil øve på, eller ta alle!</p>
+  <div class="cat-grid" id="cat-grid"></div>
+  <button class="all-btn" onclick="startCat('alle')">🌍 &nbsp; Ta alle kategorier</button>
+</div>
+
+<div id="question-screen" class="screen">
+  <div class="q-meta"><span id="q-counter">Spørsmål 1 av 10</span><span id="q-topic"></span></div>
+  <div class="progress-bar-wrap"><div id="progress-bar" style="width:0%"></div></div>
+  <div class="question-card"><h2 id="q-text"></h2></div>
+  <div class="answers-grid" id="answers"></div>
+</div>
+
+<div id="result-screen" class="screen">
+  <div class="result-card">
+    <div class="be" id="r-emoji">🎉</div>
+    <h2 id="r-title"></h2>
+    <div class="sub" id="r-sub"></div>
+    <div class="stat-row">
+      <div class="stat-box correct"><div class="num" id="r-correct">0</div><div class="lbl">Riktige</div></div>
+      <div class="stat-box wrong"><div class="num" id="r-wrong">0</div><div class="lbl">Feil</div></div>
+    </div>
+    <button class="big-btn" id="next-btn" onclick="nextQ()">Neste spørsmål →</button>
+  </div>
+</div>
+
+<div id="final-screen" class="screen">
+  <div class="medal-big" id="f-medal">🥇</div>
+  <h1>Quiz fullført!</h1>
+  <div class="final-card">
+    <div class="cat-badge" id="f-cat"></div>
+    <div class="score-big" id="f-score">0/0</div>
+    <div class="score-label">Riktige svar</div>
+    <div class="final-stats">
+      <div class="stat-box correct"><div class="num" id="f-correct">0</div><div class="lbl">Riktige</div></div>
+      <div class="stat-box wrong"><div class="num" id="f-wrong">0</div><div class="lbl">Feil</div></div>
+    </div>
+    <p id="f-msg" style="color:#555;font-weight:700;margin-bottom:20px;font-size:.9rem"></p>
+    <button class="big-btn" onclick="goMenu()">← Tilbake til meny</button>
+  </div>
+</div>
+
+<div id="pause-overlay">
+  <div class="pause-card">
+    <div class="pe">⏸</div>
+    <h2>Quiz pauset</h2>
+    <p>Fremgangen er lagret.<br>Du kan fortsette der du slapp!</p>
+    <div class="pause-btns">
+      <button class="pbtn resume" onclick="hidePause()">▶ &nbsp;Fortsett quiz</button>
+      <button class="pbtn to-menu" onclick="exitToMenu()">← &nbsp;Gå til meny</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SH=[`<svg viewBox="0 0 24 24"><polygon points="12,2 22,22 2,22"/></svg>`,`<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" transform="rotate(45 12 12)"/></svg>`,`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>`,`<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18"/></svg>`];
+
+const ALL_Q=[
+// CELLEN
+{t:"Cellen",q:"Hva er Golgis apparat sin funksjon?",a:["Produsere energi (ATP)","Ferdigstille og sende proteiner ut av cellen","Bryte ned skadelige molekyler","Produsere fett og karbohydrater"],c:1},
+{t:"Cellen",q:"Hva er cellemembranen bygd opp av?",a:["Protein og sukker","Fosfolipider","DNA og RNA","Kollagen og elastin"],c:1},
+{t:"Cellen",q:"Hva er lysosomets funksjon?",a:["Produsere ATP","Lagre DNA","Bryte ned molekyler cellen ikke har bruk for","Produsere proteiner"],c:2},
+{t:"Cellen",q:"Hvor foregår transkripsjon?",a:["I ribosomene","I mitokondrier","I cellekjernen","I Golgiapparatet"],c:2},
+{t:"Cellen",q:"Hva er diffusjon?",a:["Aktiv transport som krever ATP","Molekyler beveger seg til likevekt oppstår (passiv transport)","Vann beveger seg gjennom membraner","Proteiner fraktes ut av cellen"],c:1},
+{t:"Cellen",q:"Hva er en stamcelle?",a:["En celle som kun produserer hormoner","En celle som kan dele seg og gi opphav til ulike celletyper","En celle som kun finnes i blodet","En celle som lagrer energi"],c:1},
+{t:"Cellen",q:"Hva er homeostase?",a:["Produksjon av nye celler","Opprettholdelse av stabilt indre miljø","Nedbryting av skadede celler","Transport av oksygen i blodet"],c:1},
+{t:"Cellen",q:"Hva er kornet ER sin funksjon?",a:["Produsere fett","Lagre kalsium","Produsere proteiner","Bryte ned avfallsstoffer"],c:2},
+{t:"Cellen",q:"Hva kjennetegner aktiv transport?",a:["Krever ikke energi","Går fra høy til lav konsentrasjon","Krever ATP og natrium-kaliumpumpen","Styres kun av osmose"],c:2},
+{t:"Cellen",q:"Hva er DNA bygd opp av?",a:["Aminosyrer, fettsyrer og glukose","Nitrogenbase, fosfatgruppe og sukkergruppe","Kollagen, elastin og keratin","ATP, ADP og AMP"],c:1},
+// IMMUNFORSVARET
+{t:"Immunforsvaret",q:"Hva er B-lymfocytters hovedoppgave?",a:["Produsere histamin","Angripe infiserte celler direkte","Produsere antistoffer mot spesifikke antigener","Regulere blodtrykk"],c:2},
+{t:"Immunforsvaret",q:"Hvor modnes T-lymfocytter?",a:["I rød beinmarg","I thymus","I milten","I lymfeknuter"],c:1},
+{t:"Immunforsvaret",q:"Hva er mastcellens funksjon ved inflammasjon?",a:["Produsere antistoffer","Skille ut histamin og øke blodstrøm","Drepe virus direkte","Regulere blodtrykk"],c:1},
+{t:"Immunforsvaret",q:"Hva er symptomene ved lokal inflammasjon?",a:["Søvnighet, hodepine, svimmelhet","Varme, rødme, smerte og nedsatt funksjon","Feber, hoste og kvalme","Økt blodtrykk og bradykardi"],c:1},
+{t:"Immunforsvaret",q:"Hva er et antigen?",a:["Et protein B-celler produserer","Et stoff som aktiverer kroppens ervervede immunforsvar","Et hormon som regulerer immunresponsen","Et enzym som bryter ned bakterier"],c:1},
+{t:"Immunforsvaret",q:"Hva er cytokinets funksjon?",a:["Transportere oksygen i blodet","Signalstoff som stimulerer produksjon av leukocytter i beinmarg","Bryte ned antigener","Lagre antistoffer i milt"],c:1},
+{t:"Immunforsvaret",q:"Hva er monocytters funksjon?",a:["Produsere antistoffer","Skille ut histamin","Modnes til makrofager (dreperceller)","Transportere CO₂"],c:2},
+{t:"Immunforsvaret",q:"Hva er primære lymfatiske organer?",a:["Lymfeknuter og milt","Svelgmandler og tarm","Rød beinmarg og thymus","Lever og nyrer"],c:2},
+{t:"Immunforsvaret",q:"Hva gjør en vaksine med immunforsvaret?",a:["Dreper bakterier direkte","Eksponerer immunforsvaret for antigen slik at hukommelsesceller dannes","Øker produksjonen av erytrocytter","Hemmer betennelsesreaksjoner"],c:1},
+{t:"Immunforsvaret",q:"Hva er T-hjelpecellenes rolle?",a:["Produsere antistoffer","Sende signal til B- og T-lymfocytter om å starte immunreaksjon","Skille ut kortisol","Fagocyttere bakterier"],c:1},
+// BLODET
+{t:"Blodet",q:"Hva er erytrocyttenes oppgave?",a:["Bekjempe bakterier","Danne blodplateplugg","Transportere O₂ fra lunger og CO₂ tilbake til lungene","Produsere antistoffer"],c:2},
+{t:"Blodet",q:"Hvilken blodtype har antigen A og antistoff mot B?",a:["Blodtype B","Blodtype AB","Blodtype 0","Blodtype A"],c:3},
+{t:"Blodet",q:"Hvilken blodtype har ingen antigener?",a:["Blodtype A","Blodtype B","Blodtype AB","Blodtype 0"],c:3},
+{t:"Blodet",q:"Hva er første trinn i hemostase?",a:["Danning av blodplateplugg","Koagulasjonsfaktorer reagerer","Vasokonstriksjon","Fibrin forsterker pluggen"],c:2},
+{t:"Blodet",q:"Hva er trombocyttenes funksjon?",a:["Transportere oksygen","Bekjempe infeksjon","Danne blodplateplugg og stanse blødning midlertidig","Produsere hormoner"],c:2},
+{t:"Blodet",q:"Hvordan transporteres CO₂ i blodet?",a:["Bundet til hemoglobin","Som HCO₃⁻ (bikarbonat)","Løst i plasma som CO₂-gass","Bundet til leukocytter"],c:1},
+{t:"Blodet",q:"Hva registrerer nyrene ved lav oksygenmengde i blodet?",a:["De produserer mer insulin","De skiller ut renin","De øker produksjonen av hormonet EPO","De reduserer blodtrykket"],c:2},
+{t:"Blodet",q:"Hva er oksygenmetning et mål på?",a:["Mengde CO₂ i blodet","Andel jernatomer i blodet som har bundet oksygen","Blodets pH-verdi","Antall leukocytter per desililter"],c:1},
+{t:"Blodet",q:"Hva er leukocyttenes rolle?",a:["Transportere oksygen og næringsstoffer","Delta i immunforsvar og bekjempe mikroorganismer","Stanse blødninger","Regulere blodets osmolaritet"],c:1},
+{t:"Blodet",q:"Hvilken blodtype har antigen A+B og ingen antistoffer?",a:["Blodtype A","Blodtype B","Blodtype AB","Blodtype 0"],c:2},
+// SKJELETTET
+{t:"Skjelettet",q:"Hva er osteoklasters funksjon?",a:["Nydanne beinvev","Vedlikeholde beinvev","Bryte ned beinvev","Produsere blodceller"],c:2},
+{t:"Skjelettet",q:"Hva er osteoblasters funksjon?",a:["Bryte ned beinvev","Vedlikeholde beinvev","Nydanne beinvev","Produsere hormoner"],c:2},
+{t:"Skjelettet",q:"Hvor finnes rød beinmarg?",a:["Lange rørknokler","Flate knokler, sternum og os coxae","Leddbrusk","Sener og ligamenter"],c:1},
+{t:"Skjelettet",q:"Hva kjennetegner bruskvev?",a:["Inneholder blodårer og nerveceller","Er hardt pga mineralisering","Inneholder ikke blodårer, er slitesterkt og elastisk","Er bygd opp av myosin og aktin"],c:2},
+{t:"Skjelettet",q:"Hva er synovialvæskens funksjon i et ledd?",a:["Produsere blodceller","Lede nerveimpulser","Smøre og ernære leddbrusk","Forsterke sener og ligamenter"],c:2},
+{t:"Skjelettet",q:"Hva betyr «distal»?",a:["Nær stammen","Mot midtlinjen","Lengre fra stammen","Over kroppen"],c:2},
+{t:"Skjelettet",q:"Hva er skjelettsystemets funksjoner?",a:["Kun beskytte organer og muliggjøre bevegelse","Reisverk, beskytte organer, bevegelse, blodcelleproduksjon og minerallager","Kun produsere blodceller og lagre mineraler","Kun støtte muskler og lede nerveimpulser"],c:1},
+{t:"Skjelettet",q:"Hva styrer skjelettmuskulaturen?",a:["Det autonome nervesystemet","Det somatisk motoriske nervesystemet (viljestyrt)","Det parasympatiske nervesystemet","Hormoner fra hypofysen"],c:1},
+{t:"Skjelettet",q:"Hva er en motorisk enhet?",a:["En muskelfiber og dens blodforsyning","En motorisk nervecelle og de muskelfibrene den kontrollerer","Et sett av synovialledd","En sene og dens festepunkt"],c:1},
+{t:"Skjelettet",q:"Hvordan forkortes skjelettmuskelen?",a:["Aktin griper tak i myosin og strekker fiberen","Myosin griper tak i aktin slik at de forskyves og muskelen forkortes","Kollagenfibre trekker seg sammen via ATP","Kalsium pumpes ut og fiberen slapper av"],c:1},
+// RESPIRASJON
+{t:"Respirasjon",q:"Hva er alveolenes vegg bygd opp av?",a:["Flerlaget plateepitel","Enlaget plateepitel og surfaktantproduserende celler","Glatt muskulatur og bruskringer","Cilier og slimhinneceller"],c:1},
+{t:"Respirasjon",q:"Hva skjer med PCO₂ ved hyperventilering?",a:["PCO₂ øker – blodet blir surt","PCO₂ holder seg stabilt","PCO₂ synker – blodet blir basisk","PCO₂ dobles – blodet blir nøytralt"],c:2},
+{t:"Respirasjon",q:"Hva regulerer respirasjonssenteret?",a:["Hypothalamus","Cerebellum","Hjernestammen (medulla)","Thalamus"],c:2},
+{t:"Respirasjon",q:"Hva er vitalkapasitet?",a:["Luften vi puster inn og ut i hvile (tidevolum)","Lungens totale volum uansett","Maks volum luft vi klarer å puste ut etter maksimal innpust","Luften som alltid er igjen i lungene"],c:2},
+{t:"Respirasjon",q:"Hva er pleurahinnens funksjon?",a:["Produsere surfaktant","Gi friksjonsfri bevegelse og utvide lungene når brysthulen utvides","Lede nerveimpulser til diafragma","Filtrere luften vi puster inn"],c:1},
+{t:"Respirasjon",q:"Hva skjer under inspirasjon i hvile?",a:["Interkostalmusklene slapper av og brysthulen minsker","Diafragma og interkostalmuskler kontraherer, brysthulen øker og luft suges inn","Luften presses ut av overtrykk i alveolene","Kun diafragma trekker seg opp"],c:1},
+{t:"Respirasjon",q:"Hva er O₂s reisevei – hva kommer etter bronkioler?",a:["Svelget","Bronkier","Alveoler","Trachea"],c:2},
+{t:"Respirasjon",q:"Hva kjennetegner bronkier i motsetning til bronkioler?",a:["Kun glatt muskulatur, ingen brusk","Respiratorisk epitel, cilier, glatt muskulatur og C-formede bruskringer","Kun enlaget plateepitel","Ingen muskulatur eller epitel"],c:1},
+{t:"Respirasjon",q:"Hva er tidevolum?",a:["Maks luftvolum i lungene","Volumet luft vi puster inn og ut i hvile","Luften igjen etter maksimal utpust","Total kapasitet minus residualvolum"],c:1},
+{t:"Respirasjon",q:"Hva registrerer kjemoreseptorene i hjernestammen?",a:["Oksygeninnhold i lungene","H⁺-konsentrasjon (pH) i blodet","Blodtrykk i aortabuen","Temperatur i blodet"],c:1},
+// HORMONER
+{t:"Hormoner",q:"Hva er insulins funksjon?",a:["Øker blodglukosen","Stimulerer fettnedbryting i fettvev","Senker blodglukosen og stimulerer lagring av glukose","Øker kortisolutskillelsen fra binyrebarken"],c:2},
+{t:"Hormoner",q:"Hvilket organ produserer insulin?",a:["Leveren","Hypofysen","Binyrebarken","Bukspyttkjertelen"],c:3},
+{t:"Hormoner",q:"Hva er ADH sin virkning på nyrene?",a:["Øker utskillelse av natrium","Stimulerer eggløsning","Gjør distale tubuli og samlerør mer gjennomtrengelig for vann","Hemmer immunsystemet"],c:2},
+{t:"Hormoner",q:"Hvilke hormoner øker blodglukosen?",a:["Insulin og ADH","Aldosteron og PTH","Adrenalin, kortisol og glukagon","Østrogen og progesteron"],c:2},
+{t:"Hormoner",q:"Hva er negativ tilbakekobling?",a:["Hormon stimulerer økt produksjon av seg selv","Konsentrasjon av hormon fører til at kjertelens produksjon reduseres","Hormon aktiverer immunsystemet","Enzymer brytes ned av hormonet"],c:1},
+{t:"Hormoner",q:"Hva skiller hypofysens baklapp ut?",a:["Veksthormon og ACTH","FSH og LH","Oksytocin og ADH","Kortisol og aldosteron"],c:2},
+{t:"Hormoner",q:"Hva er glukagonets funksjon?",a:["Senker blodglukosen","Stimulerer nedbryting av glykogen til glukose i lever og øker blodglukosen","Hemmer immunsystemet","Stimulerer opptak av glukose i muskler"],c:1},
+{t:"Hormoner",q:"Hva er kortisols funksjon?",a:["Senker blodglukose og stimulerer immunsystemet","Hemmer immunsystemet, stimulerer nedbryting av protein og fett og øker blodglukose","Stimulerer vekst og proteinsyntese","Øker reabsorpsjon av natrium i nyrene"],c:1},
+{t:"Hormoner",q:"Hva er aldosterons virkning?",a:["Øker reabsorpsjon av kalium i nyrene","Øker reabsorpsjon av Na⁺ og vann i distale tubuli og samlerør","Stimulerer produksjon av røde blodceller","Senker blodtrykket"],c:1},
+{t:"Hormoner",q:"Hva er PTH sin funksjon?",a:["Senker kalsiuminnholdet i blodet","Øker reabsorpsjon av kalsium i nyrene og frigjøring av kalsium fra beinvev","Stimulerer insulinutskillelse","Produseres i hypofysen"],c:1},
+// FORPLANTNING
+{t:"Forplantning",q:"Hva er en haploid celle?",a:["En celle med 46 kromosomer","En celle med 92 kromosomer","En celle med 23 kromosomer – resultat av meiose","En vanlig kroppscelle"],c:2},
+{t:"Forplantning",q:"Hva er forskjellen på mitose og meiose?",a:["Mitose er kjønnscelledeling, meiose er vanlig celledeling","Mitose er vanlig celledeling, meiose er kjønnscelledeling som gir haploide celler","Begge er kjønnscelledeling","Begge er vanlig celledeling med 46 kromosomer"],c:1},
+{t:"Forplantning",q:"Hva er placentas funksjon?",a:["Produsere sædceller og testosteron","Gassutveksling, næringsopptak og utskillelse av avfallsstoffer mellom mor og foster","Regulere morens blodtrykk","Produsere morsmelk"],c:1},
+{t:"Forplantning",q:"Hva produserer eggstokker?",a:["Sædceller og testosteron","Progesteron og insulin","Eggceller og hormonene østrogen og progesteron","LH og FSH"],c:2},
+{t:"Forplantning",q:"Hva er virkningen av østrogen?",a:["Stimulerer spermieproduksjon og øker muskelmasse","Utvikling av kvinnelige kjønnskarakteristika, menstruasjonssyklus og senker blodkolesterol","Stimulerer nedbryting av glykogen i lever","Øker reabsorpsjon av natrium i nyrene"],c:1},
+{t:"Forplantning",q:"Hva utløser eggløsning?",a:["FSH alene","LH-stigningen","Progesteron","Østrogen alene"],c:1},
+{t:"Forplantning",q:"Hva er fasene i fødsel?",a:["Follikelfase, lutealfase og etterbyrdsfase","Åpningsfase, utdrivningsfase og etterbyrdsfase","Befruktningsfase, implantasjonsfase og fødselsfase","Zygote-, embryo- og fosterperiode"],c:1},
+{t:"Forplantning",q:"Hva er testosterons funksjoner?",a:["Stimulerer eggløsning og østrogenproduksjon","Stimulerer lengdevekst i pubertet, seksualdrift og spermieproduksjon","Produseres i eggstokker","Senker blodkolesterolet"],c:1},
+{t:"Forplantning",q:"Hva er en zygote?",a:["En ubefruktet eggcelle","En spermatogonie","Resultat av at sædcelle og eggcelle smelter sammen","En diploid stamcelle i beinmarg"],c:2},
+{t:"Forplantning",q:"Hva er recessiv arvegang?",a:["Et trekk som alltid kommer til uttrykk selv om bare ett gen er arvet","Arv knyttet til fenotype som må arves fra begge foreldre","Et trekk styrt av Y-kromosomet alene","Arvegang som kun overføres fra mor"],c:1},
+// NERVESYSTEMET
+{t:"Nervesystemet",q:"Hva er myelins funksjon?",a:["Produsere nevrotransmittere","Isolere aksonet mot ionelekkasje og øke nerveledningshastighet","Lagre kalsium i nervecellen","Bryte ned nevrotransmittere i synapsespalten"],c:1},
+{t:"Nervesystemet",q:"Hva utløser et aksjonspotensial?",a:["Åpning av K⁺-kanaler","Lukking av Na⁺-kanaler","Åpning av Na⁺-kanaler som lar natrium strømme inn","Frigjøring av histamin fra mastceller"],c:2},
+{t:"Nervesystemet",q:"Hva er sympatisk nervesystems effekt på hjertet?",a:["Reduserer hjertefrekvens","Stopper hjertet midlertidig","Øker hjertefrekvens og kraftigere slag","Ingen effekt på hjertet"],c:2},
+{t:"Nervesystemet",q:"Hva er hippocampus sin funksjon?",a:["Koordinerte bevegelser og balanse","Synsopplevelse","Hukommelse og læring","Regulering av blodtrykk og hjertefrekvens"],c:2},
+{t:"Nervesystemet",q:"Hva er Brocas område?",a:["Senter for synsopplevelse","Senter for språk","Senter for språkforståelse","Senter for viljestyrt bevegelse"],c:1},
+{t:"Nervesystemet",q:"Hva er hjernehinnenes rekkefølge utenfra og inn?",a:["Pia mater, araknoidea, dura mater","Araknoidea, dura mater, pia mater","Dura mater, araknoidea, pia mater","Dura mater, pia mater, araknoidea"],c:2},
+{t:"Nervesystemet",q:"Hva er blod-hjernebarrierens funksjon?",a:["Produsere cerebrospinalvæske","Hindre uønskede stoffer i å komme inn i hjernevevet","Lede nerveimpulser mellom hjerne og ryggmarg","Regulere blodtrykket i hjernen"],c:1},
+{t:"Nervesystemet",q:"Hva er parasympatisk nervesystems effekt på luftveiene?",a:["Utvider luftveiene","Hemmer luftveiene fullstendig","Innsnevrer luftveiene","Ingen effekt på luftveier"],c:2},
+{t:"Nervesystemet",q:"Hvilken nevrotransmitter brukes i det parasympatiske nervesystemet?",a:["Noradrenalin","Serotonin","Acetylkolin","Dopamin"],c:2},
+{t:"Nervesystemet",q:"Hva er talamus sin funksjon?",a:["Planlegging av bevegelse","Hukommelse og læring","Regulering av blodtrykk","Koplingsstasjon for sensoriske nervebaner"],c:3},
+// SIRKULASJON
+{t:"Sirkulasjon",q:"Hvilken klaff sitter mellom venstre atrium og venstre ventrikkel?",a:["Aortaklaffen","Pulmonalklaffen","Trikuspidalklaffen","Mitralklaffen"],c:3},
+{t:"Sirkulasjon",q:"Hva er minuttvolum?",a:["Blodmengden pumped ut per hjerteslag","Blodmengden per ventrikkel per minutt","Trykket i aorta ved systole","Hjertefrekvens per minutt"],c:1},
+{t:"Sirkulasjon",q:"Hva er sinusknuten?",a:["En klaff mellom atrium og ventrikkel","Hjertemuskelceller i høyre atrium som gir spontan impuls","En blodåre som fører blod til lungene","Skilleveggen mellom ventriklene"],c:1},
+{t:"Sirkulasjon",q:"Hva er baroreseptorenes rolle?",a:["Regulere blodglukosen","Registrere endringer i blodtrykk i aortabuen og carotis","Produsere erytrocytter","Styre hjerterytmen direkte"],c:1},
+{t:"Sirkulasjon",q:"Hva er de tre lagene i blodåreveggen?",a:["Endotel, myocard og epikard","Endotel (plateepitel), elastisk bindevev og glatt muskulatur","Dura mater, araknoidea og pia mater","Epidermis, dermis og subcutis"],c:1},
+{t:"Sirkulasjon",q:"Hva er QRS-komplekset på et EKG?",a:["Depolarisering av atriene","Repolarisering av ventriklene","Depolarisering av ventriklene","Hvilefasen mellom hjerteslag"],c:2},
+{t:"Sirkulasjon",q:"Hva er veneklaffenes funksjon?",a:["Regulere blodtrykket i arterier","Hindre at blodet strømmer feil vei i venene","Åpne og lukke kapillærene","Regulere mengden blod til lungene"],c:1},
+{t:"Sirkulasjon",q:"Hva er slagvolum?",a:["Total blodmengde i kroppen","Blodmengden som pumpes ut av hver ventrikkel i hver systole","Antall hjerteslag per minutt","Trykket mot arterieveggen"],c:1},
+{t:"Sirkulasjon",q:"Hva er det innerste laget i hjerteveggen?",a:["Myokardet","Epikard","Endokard","Perikard"],c:2},
+{t:"Sirkulasjon",q:"Hva skjer med blodtrykket når arteriolene utvides?",a:["BT øker fordi mer blod pumpes","BT synker fordi total perifer motstand reduseres","BT er uforandret","BT øker fordi hjertefrekvensen stiger"],c:1},
+// FORDØYELSE
+{t:"Fordøyelse",q:"Hvilket enzym spalter karbohydrater i bukspyttet?",a:["Lipase","Trypsin","Amylase","Pepsin"],c:2},
+{t:"Fordøyelse",q:"Hva er galleblærens oppgave?",a:["Produsere insulin","Lagre galle som tømmes ut ved fettrike måltider","Nøytralisere saltsyre","Produsere blodceller"],c:1},
+{t:"Fordøyelse",q:"Hva skjer med fett i tynntarmen?",a:["Brytes ned av pepsin til aminosyrer","Emulgeres av gallesalter og spaltes av lipase til fettsyrer","Absorberes direkte i magesekken","Omdannes til glukose av amylase"],c:1},
+{t:"Fordøyelse",q:"Hva produserer magesekken?",a:["Amylase, lipase og trypsin","HCl, pepsinogen og stoff for opptak av B12","Galle og HCO₃","Insulin og glukagon"],c:1},
+{t:"Fordøyelse",q:"Hva er tykktarmens funksjon?",a:["Produsere enzymer og absorbere proteiner","Syntese av K-vitaminer og absorpsjon av Na⁺ og vann","Produsere galle og emulgere fett","Absorbere B12 og danne miceller"],c:1},
+{t:"Fordøyelse",q:"Hva er kylomikroner?",a:["Enzymer som spalter fett","Partikler av triglyserider, kolesterol og proteiner som fraktes i lymfen","Gallesalter som emulgerer fett","Aminosyrer fra proteinnedbrytning"],c:1},
+{t:"Fordøyelse",q:"Hva omdanner HCl i magesekken?",a:["Amylase til maltase","Pepsinogen til pepsin","Lipase til fettsyrer","Trypsinogen til trypsin"],c:1},
+{t:"Fordøyelse",q:"Hva er bukspyttkjertelens rolle i fordøyelsen?",a:["Lagre galle og skille ut oksytocin","Skille ut HCO₃, amylase, lipase og trypsinogen","Produsere erytrocytter og leukocytter","Absorbere næringsstoffer fra tarmen"],c:1},
+{t:"Fordøyelse",q:"Hva skjer med karbohydrater i tynntarmen?",a:["De brytes ned til aminosyrer av trypsin","De emulgeres av galle","Enzymer fortsetter nedbryting til glukose, fruktose og galaktose","De spaltes av lipase til fettsyrer"],c:2},
+{t:"Fordøyelse",q:"Hva gir tynntarmen stor absorpsjonsoverflate?",a:["Slimproduserende celler og bruskringer","Tarmtotter og mikrovilli i slimhinnen","Peristaltikk og gallesalter","Haustrae og teniae coli"],c:1},
+// NYRER
+{t:"Nyrer",q:"Hva er filtrasjon i nyrene?",a:["Tilbakeopptak av nyttestoffer til blodet","Utskillelse av hormoner fra binyrebarken","Produksjon av råurin fra blodet i glomerulus – 180L per døgn","Regulering av blodglukose"],c:2},
+{t:"Nyrer",q:"Hva er ADH sin virkning på nyrene?",a:["Øker utskillelse av vann i urinen","Gjør samlerørene mer gjennomtrengelige for vann slik at mer vann reabsorberes","Stimulerer produksjon av røde blodceller","Øker glukoseopptak i tubuluscellene"],c:1},
+{t:"Nyrer",q:"Hva er RAAS-systemets funksjon?",a:["Regulere blodglukose via insulin","Regulere blodtrykket via renin, angiotensin og aldosteron","Produsere røde blodceller","Regulere kroppstemperatur"],c:1},
+{t:"Nyrer",q:"Hva finnes i urin?",a:["Glukose, proteiner og blodceller","Na⁺, kreatinin, urea og H⁺","Hormoner, enzymer og lipider","Antistoffer og hemoglobin"],c:1},
+{t:"Nyrer",q:"Hva skjer i proksimale tubulus?",a:["Finregulert hormonkontrollert reabsorpsjon","Sekresjon av syrer og K⁺","Reabsorpsjon av de fleste nyttestoffer og vann","Filtrasjon av blodet"],c:2},
+{t:"Nyrer",q:"Hva er aldosterons virkning på nefronet?",a:["Øker utskillelse av Na⁺","Stimulerer økt reabsorpsjon av Na⁺ – vann følger med ved osmose","Hemmer reabsorpsjon av vann","Øker utskillelse av H⁺"],c:1},
+{t:"Nyrer",q:"Hva er nyrens kompensasjon ved acidose?",a:["Øker reabsorpsjon av H⁺","Skiller ut mer H⁺ til urinen og danner mer HCO₃ som tilføres blodet","Reduserer diuresen","Øker aldosteronproduksjonen"],c:1},
+{t:"Nyrer",q:"Hva inneholder IKKE råurin?",a:["Glukose","Salt og vann","Avfallsstoffer","Store proteiner og blodceller"],c:3},
+{t:"Nyrer",q:"Hva kan kreatininkonsentrasjon i plasma si noe om?",a:["Blodsukkernivå","Nyrefiltrasjon","Leverfunksjon","Oksygenmetning"],c:1},
+{t:"Nyrer",q:"Hva er vannlatningsrefleksen styrt av?",a:["Kun det somatiske nervesystemet","Parasympatiske nerveimpulser og viljestyrt åpning av ytre lukkemuskel","Kun sympatiske nerveimpulser","Hormoner fra hypofysen"],c:1},
+// HUD
+{t:"Hud",q:"Hva er epidermis oppbygd av?",a:["Fettvev og løst bindevev","Enlaget sylinderepitel med blodårer","Flerlaget plateepitel med keratin, keratinocytter og melanocytter","Bindevev med kollagen og elastin"],c:2},
+{t:"Hud",q:"Hva skjer med arteriolene ved kalde omgivelser?",a:["Arterioledilatasjon og økt svetteproduksjon","Arteriolekonstriksjon og økt aktivitet i skjelettmuskulatur","Redusert metabolisme og senket kjernetemperatur","Økt histaminutskillelse og rødming"],c:1},
+{t:"Hud",q:"Hva er subcutis sin funksjon?",a:["Produsere keratin og melanin","Lede nerveimpulser til hjernen","Isolere mot varmetap, beskytte mot støt, lagre triglyserider og produsere hormoner","Filtrere blod og produsere antistoffer"],c:2},
+{t:"Hud",q:"Hva inneholder dermis (lærhud)?",a:["Kun keratinocytter og melanocytter","Bindevev med kollagen/elastin, blodårer, nervefibre, talgkjertler og hårsekker","Kun fettvev og løst bindevev","Kun flerlaget plateepitel"],c:1},
+{t:"Hud",q:"Hva er melanocyttenes funksjon?",a:["Produsere keratin for å herde huden","Produsere melanin for å beskytte mot UV-stråling","Produsere svette for temperaturregulering","Produsere kollagen for elastisitet"],c:1},
+{t:"Hud",q:"Hva er kjernetemperaturen i kroppen?",a:["35°C ±1°C","37°C ±1°C","39°C ±1°C","36°C ±2°C"],c:1},
+{t:"Hud",q:"Hva skjer fysiologisk når pyrogener øker (feber)?",a:["Arteriolar dilatasjon og økt svette – temperaturen stiger","Arteriolekonstriksjon og økt skjelettmuskelaktivitet (skjelving) – kjernetemperaturen stiger","Redusert metabolisme – temperaturen synker","Økt ADH-produksjon – mer vann reabsorberes"],c:1},
+{t:"Hud",q:"Hva er hudens funksjoner?",a:["Produsere blod, regulere hormoner og filtrere giftstoffer","Barriere, hindre væsketap, beskytte mot UV, produsere vitamin D, temperaturregulering og sansefunksjon","Produsere antistoffer og regulere blodtrykk","Fordøye næring og absorbere oksygen"],c:1},
+{t:"Hud",q:"Hvilke mekanismer bruker kroppen for å avgi varme?",a:["Kun svette og stråling","Varmestråling, varmeledning, varmestrømming og fordampning","Kun arteriolar dilatasjon og skjelving","Kun fordampning og varmeledning"],c:1},
+{t:"Hud",q:"Hva registrerer termoreseptorene?",a:["Blodtrykk og oksygenmetning","Temperatur – informasjon sendes til temperatursenteret i hypothalamus","pH og CO₂-nivå i blodet","Smerteimpulser fra indre organer"],c:1},
+// SANSER
+{t:"Sanser",q:"Hva er en sansecelle?",a:["En celle som produserer hormoner","En celle spesialisert til å omdanne sansestimuli til elektriske signaler","En celle som transporterer oksygen","En celle som bryter ned avfallsstoffer"],c:1},
+{t:"Sanser",q:"Hva stimulerer fotoreseptorer?",a:["Mekaniske stimuli","Kjemiske stimuli","Lys","Temperatur"],c:2},
+{t:"Sanser",q:"Hva er nociseptiv smerte?",a:["Smerte fra skadet nervevev","Smerte som oppleves et annet sted enn der den oppstår","Smerte fra vevsskade som aktiverer smertereseptorer","Kronisk smerte uten kjent årsak"],c:2},
+{t:"Sanser",q:"Hva er nevropatisk smerte?",a:["Vevsskade aktiverer smertereseptorer","Nervevev skades – f.eks. isjassmerter","Smerte ved hjerteinfarkt som kjennes i armen","Smerte fra betennelse i huden"],c:1},
+{t:"Sanser",q:"Hva skjer med lydbølgene i hørselen?",a:["Lydbølger treffer netthinnen og omdannes til nerveimpulser","Lydbølger inn i øregang, vibrasjoner i trommehinne, videre til det ovale vindu, stimulerer sanseceller","Lydbølger absorberes av hårceller uten videre bearbeiding","Lydbølger sendes direkte til synsbarken"],c:1},
+{t:"Sanser",q:"Lysets vei – hva treffer lyset først?",a:["Pupillen","Linsen","Hornhinnen","Netthinnen"],c:2},
+{t:"Sanser",q:"Hva er nocireseptorer?",a:["Sansereseptorer som reagerer på lys","Reseptorer som aktiveres av mekanisk påkjenning, kjemiske forbindelser og ekstreme temperaturer","Reseptorer for smak i munnhulen","Sansereseptorer for trykk i huden"],c:1},
+{t:"Sanser",q:"Hva er de fem grunnsmakene?",a:["Salt, søtt, surt, bittert og skarpt","Søtt, surt, salt, bittert og umami","Søtt, salt, surt, krydret og umami","Søtt, surt, salt, fett og umami"],c:1},
+{t:"Sanser",q:"Hva er oppgaven til tårevæsken?",a:["Produsere melanin og beskytte mot UV","Rense og fukte hornhinnen, fukte nesehulen og drepe bakterier","Regulere trykket i øyet","Transportere lys til netthinnen"],c:1},
+{t:"Sanser",q:"Til hvilken del av hjernen sendes lukteinformasjon?",a:["Occipitallappen (synsbarken)","Pannelappen","Temporallappen","Lillehjernen"],c:2},
+// SYRE-BASE
+{t:"Syre-base",q:"Hva er en syre?",a:["Et stoff som kan motta H⁺","Et stoff som kan gi fra seg H⁺","Et stoff som nøytraliserer baser uten å frigjøre ioner","Et stoff som øker pH"],c:1},
+{t:"Syre-base",q:"Hva er en base?",a:["Et stoff som kan gi fra seg H⁺","Et stoff som kan motta H⁺","Et stoff som senker pH","Et stoff som produserer CO₂"],c:1},
+{t:"Syre-base",q:"Hva er kroppens første forsvarslinje mot pH-endringer?",a:["Nyrene","Lungene","Buffersystemer i blod og vevsvæske","Leveren"],c:2},
+{t:"Syre-base",q:"Hvordan regulerer lungene syre-base balansen?",a:["Ved å skille ut bikarbonat i urinen","Ved å endre pustefrekvensen for å regulere CO₂-mengden i blodet","Ved å produsere mer bufferproteiner","Ved å øke blodtrykket"],c:1},
+{t:"Syre-base",q:"Hvordan regulerer nyrene syre-base balansen?",a:["Raskt, ved å endre pustefrekvens","Langsomt, ved å skille ut syre eller base i urinen","Ved å produsere mer hemoglobin","Ved å øke hjertefrekvensen"],c:1},
+{t:"Syre-base",q:"Hva skjer med pH ved hypoventilering?",a:["PCO₂ synker – pH stiger (basisk)","PCO₂ øker – pH synker (surt)","PCO₂ er uforandret – pH stiger","PCO₂ synker – pH synker (surt)"],c:1},
+{t:"Syre-base",q:"Hva skjer med pH ved hyperventilering?",a:["PCO₂ øker – blodet blir surt","PCO₂ synker – blodet blir basisk","PCO₂ er stabilt – pH er uforandret","PCO₂ dobles – blodet blir nøytralt"],c:1},
+{t:"Syre-base",q:"Hva gjør nyrene ved acidose?",a:["Skiller ut mer HCO₃ og reabsorberer H⁺","Skiller ut mer H⁺ til urinen og danner mer HCO₃ som tilføres blodet","Øker pustefrekvensen","Produserer mer aldosteron"],c:1},
+{t:"Syre-base",q:"Hva er CO₂ regnet som i syre-base sammenheng?",a:["En sterk base","En flyktig syre","Et nøytralt stoff","Et bufferprotein"],c:1},
+{t:"Syre-base",q:"Hvilken reguleringsmekanisme er raskest?",a:["Nyrene er raskest","Lungene er raskest ved å endre pustefrekvens","Begge er like raske","Buffersystemene er raskest, deretter lungene, deretter nyrene"],c:1}
+];
+
+const CAT_META={
+  "Cellen":{icon:"🔬"},"Immunforsvaret":{icon:"🛡️"},"Blodet":{icon:"🩸"},
+  "Skjelettet":{icon:"🦴"},"Respirasjon":{icon:"🫁"},"Hormoner":{icon:"⚗️"},
+  "Forplantning":{icon:"🧬"},"Nervesystemet":{icon:"🧠"},"Sirkulasjon":{icon:"🫀"},
+  "Fordøyelse":{icon:"🫃"},"Nyrer":{icon:"🫘"},"Hud":{icon:"🧴"},
+  "Sanser":{icon:"👁️"},"Syre-base":{icon:"⚖️"}
+};
+
+const stats={},saved={},answeredSet=new Set();
+let questions=[],idx=0,correct=0,wrong=0,activeCat='alle';
+
+function getStat(c){if(!stats[c])stats[c]={answered:0,correct:0,wrong:0};return stats[c];}
+
+buildGrid();
+
+function buildGrid(){
+  const g=document.getElementById('cat-grid');g.innerHTML='';
+  Object.keys(CAT_META).forEach(cat=>{
+    const total=ALL_Q.filter(q=>q.t===cat).length;
+    const st=getStat(cat);
+    const hasSave=saved[cat]&&saved[cat].idx>0&&saved[cat].idx<saved[cat].questions.length;
+    const ans=Math.min(st.answered,total);
+    const pct=total>0?Math.round((ans/total)*100):0;
+    const card=document.createElement('div');
+    card.className='cat-card';
+    card.innerHTML=`${hasSave?'<div class="resume-badge">Fortsett</div>':''}
+      <div class="cat-icon">${CAT_META[cat].icon}</div>
+      <div class="cat-name">${cat}</div>
+      <div class="cat-count">${ans} / ${total} besvart</div>
+      <div class="cat-progress-wrap"><div class="cat-progress-bar" style="width:${pct}%"></div></div>
+      <div class="cat-progress-label">${pct}% fullført</div>
+      <div class="cat-score-row">
+        <span class="cat-score-pill c">✅ ${st.correct}</span>
+        <span class="cat-score-pill w">❌ ${st.wrong}</span>
+      </div>`;
+    card.onclick=()=>startCat(cat);
+    g.appendChild(card);
+  });
+}
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function startCat(cat){
+  activeCat=cat;
+  if(cat!=='alle'&&saved[cat]&&saved[cat].idx>0&&saved[cat].idx<saved[cat].questions.length){
+    ({questions,idx,correct,wrong}=saved[cat]);
+  } else {
+    const pool=cat==='alle'?ALL_Q:ALL_Q.filter(q=>q.t===cat);
+    questions=shuffle([...pool]);idx=0;correct=0;wrong=0;
+  }
+  updateHdr();
+  document.getElementById('score-header').style.display='block';
+  document.getElementById('btn-exit').style.display='flex';
+  showScreen('question-screen');renderQ();
+}
+
+function renderQ(){
+  const total=questions.length,q=questions[idx];
+  document.getElementById('q-counter').textContent=`Spørsmål ${idx+1} av ${total}`;
+  document.getElementById('q-topic').textContent=q.t;
+  document.getElementById('progress-bar').style.width=((idx/total)*100)+'%';
+  document.getElementById('q-text').textContent=q.q;
+  const ix=[0,1,2,3];shuffle(ix);
+  const ans=ix.map(i=>q.a[i]);
+  const nc=ix.indexOf(q.c);
+  const cont=document.getElementById('answers');cont.innerHTML='';
+  ans.forEach((a,i)=>{
+    const btn=document.createElement('button');
+    btn.className='answer-btn';
+    btn.innerHTML=`<span class="si">${SH[i]}</span><span>${a}</span>`;
+    btn.onclick=()=>pick(i,nc,btn,q.t);
+    cont.appendChild(btn);
+  });
+}
+
+function pick(chosen,corr,btn,topic){
+  document.querySelectorAll('.answer-btn').forEach(b=>{b.disabled=true;b.classList.add('dimmed');});
+  const ok=chosen===corr;
+  if(ok){btn.classList.remove('dimmed');btn.classList.add('correct');correct++;}
+  else{
+    btn.classList.remove('dimmed');btn.classList.add('wrong');
+    document.querySelectorAll('.answer-btn')[corr].classList.remove('dimmed');
+    document.querySelectorAll('.answer-btn')[corr].classList.add('correct');
+    wrong++;
+  }
+  const sc=activeCat==='alle'?topic:activeCat;
+  const sk=sc+'|'+idx;
+  if(!answeredSet.has(sk)){
+    answeredSet.add(sk);
+    const st=getStat(sc);
+    st.answered++;if(ok)st.correct++;else st.wrong++;
+  }
+  updateHdr();saveProgress();
+  setTimeout(()=>showResult(ok),900);
+}
+
+function showResult(ok){
+  document.getElementById('r-emoji').textContent=ok?'🎉':'😬';
+  document.getElementById('r-title').textContent=ok?'Riktig!':'Feil svar';
+  document.getElementById('r-sub').textContent=ok?'Bra jobba! Fortsett slik.':'Ikke gi opp – prøv neste!';
+  document.getElementById('r-correct').textContent=correct;
+  document.getElementById('r-wrong').textContent=wrong;
+  document.getElementById('next-btn').textContent=idx===questions.length-1?'Se resultat 🏁':'Neste spørsmål →';
+  showScreen('result-screen');
+}
+
+function nextQ(){
+  idx++;
+  if(idx>=questions.length){clearSave();showFinal();}
+  else{saveProgress();showScreen('question-screen');renderQ();}
+}
+
+function showFinal(){
+  const total=questions.length,pct=Math.round((correct/total)*100);
+  document.getElementById('f-score').textContent=`${correct}/${total}`;
+  document.getElementById('f-correct').textContent=correct;
+  document.getElementById('f-wrong').textContent=wrong;
+  document.getElementById('f-cat').textContent=activeCat==='alle'?'🌍 Alle kategorier':(CAT_META[activeCat]?.icon||'')+' '+activeCat;
+  let medal='🥇',msg='';
+  if(pct>=90){medal='🥇';msg='Fantastisk! Du er en anatomi-ekspert! 🎓';}
+  else if(pct>=70){medal='🥈';msg='Veldig bra! Du har god kunnskap.';}
+  else if(pct>=50){medal='🥉';msg='Godkjent! Litt mer øving og du er klar.';}
+  else{medal='📚';msg='Bruk notatene dine og prøv igjen!';}
+  document.getElementById('f-medal').textContent=medal;
+  document.getElementById('f-msg').textContent=msg;
+  document.getElementById('btn-exit').style.display='none';
+  document.getElementById('score-header').style.display='none';
+  showScreen('final-screen');
+}
+
+function showPause(){document.getElementById('pause-overlay').classList.add('show');}
+function hidePause(){document.getElementById('pause-overlay').classList.remove('show');}
+function exitToMenu(){
+  hidePause();saveProgress();
+  document.getElementById('btn-exit').style.display='none';
+  document.getElementById('score-header').style.display='none';
+  buildGrid();showScreen('cat-screen');
+}
+function goMenu(){buildGrid();showScreen('cat-screen');}
+
+function saveProgress(){if(activeCat)saved[activeCat]={questions,idx,correct,wrong};}
+function clearSave(){delete saved[activeCat];}
+function confirmReset(){
+  const active=document.querySelector('.screen.active')?.id||'';
+  const inQ=['question-screen','result-screen'].includes(active);
+  if(confirm(inQ?'Vil du avslutte quizen og slette all statistikk?':'Vil du slette all statistikk og fremgang?')){
+    Object.keys(saved).forEach(k=>delete saved[k]);
+    Object.keys(stats).forEach(k=>delete stats[k]);
+    answeredSet.clear();
+    questions=[];idx=0;correct=0;wrong=0;activeCat='alle';
+    hidePause();
+    document.getElementById('btn-exit').style.display='none';
+    document.getElementById('score-header').style.display='none';
+    buildGrid();showScreen('cat-screen');
+  }
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function updateHdr(){
+  document.getElementById('hdr-c').textContent=correct;
+  document.getElementById('hdr-w').textContent=wrong;
+}
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
